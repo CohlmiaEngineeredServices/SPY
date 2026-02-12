@@ -7,6 +7,9 @@ __all__ = [
     "events",
     "gui",
     "indicators",
+codex/develop-stock-market-analysis-program-kvk4eg
     "pipeline",
+
+main
     "strategy",
 ]

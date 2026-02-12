@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+codex/develop-stock-market-analysis-program-kvk4eg
+from .pipeline import PipelineConfig, run_pipeline
 import pandas as pd
 
 from .analysis import conditional_probabilities, probability_summary
@@ -12,6 +14,7 @@ from .data import PriceDataRequest, load_event_tags, load_price_data, to_4h_bars
 from .events import build_event_outcomes, detect_lower_band_breaks
 from .indicators import bollinger_bands
 from .strategy import HybridOptionsConfig, run_strategy_sweep
+main
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,14 +36,49 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+codex/develop-stock-market-analysis-program-kvk4eg
+
 def _parse_int_list(csv_text: str) -> list[int]:
     return [int(x.strip()) for x in csv_text.split(",") if x.strip()]
 
 
+main
 def main() -> None:
     args = parse_args()
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+codex/develop-stock-market-analysis-program-kvk4eg
+    result = run_pipeline(
+        PipelineConfig(
+            symbol=args.symbol,
+            years=args.years,
+            data_source=args.data_source,
+            input_csv=args.input_csv,
+            bb_window=args.bb_window,
+            bb_std=args.bb_std,
+            forward_bars=args.forward_bars,
+            tags_csv=args.tags_csv,
+            auto_enrich=args.auto_enrich,
+            option_symbol=args.option_symbol,
+            dte_list=args.dte_list,
+            entry_delay_bars=args.entry_delay_bars,
+            spx_proxy_ratio=args.spx_proxy_ratio,
+        )
+    )
+
+    result["events"].to_csv(out_dir / "events.csv", index=False)
+    result["outcomes"].to_csv(out_dir / "event_outcomes.csv", index=False)
+    result["strategy_results"].to_csv(out_dir / "strategy_results.csv", index=False)
+    if not result["tags"].empty:
+        result["tags"].to_csv(out_dir / "event_tags_enriched.csv", index=False)
+    if not result["conditional"].empty:
+        result["conditional"].to_csv(out_dir / "conditional_probabilities.csv", index=False)
+    if not result["strategy_summary"].empty:
+        result["strategy_summary"].to_csv(out_dir / "strategy_summary.csv", index=False)
+
+    with open(out_dir / "probabilities.json", "w", encoding="utf-8") as f:
+        json.dump(result["probabilities"], f, indent=2)
 
     raw = load_price_data(
         PriceDataRequest(
@@ -109,14 +147,22 @@ def main() -> None:
 
     with open(out_dir / "probabilities.json", "w", encoding="utf-8") as f:
         json.dump(probs, f, indent=2)
+main
 
     print(
         json.dumps(
             {
+codex/develop-stock-market-analysis-program-kvk4eg
+                "events": len(result["events"]),
+                "outcomes": len(result["outcomes"]),
+                "summary": result["probabilities"],
+                "strategy_summary_rows": len(result["strategy_summary"]),
+
                 "events": len(events),
                 "outcomes": len(outcomes),
                 "summary": probs,
                 "strategy_summary": strategy_summary,
+main
             },
             indent=2,
         )
